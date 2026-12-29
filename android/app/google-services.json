@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "340514297951",
+    "project_id": "kidtok-f8804",
+    "storage_bucket": "kidtok-f8804.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:340514297951:android:3f51711c807041393d23ea",
+        "android_client_info": {
+          "package_name": "com.example.kidtok"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBcK7r-5I_PlcjbwpP769_f_UBaSAYfgYg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

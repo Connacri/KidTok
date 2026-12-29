@@ -1,0 +1,38 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "kidtok-f8804",
+          "appId": "1:340514297951:android:3f51711c807041393d23ea",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "kidtok-f8804",
+          "configurations": {
+            "android": "1:340514297951:android:3f51711c807041393d23ea",
+            "ios": "1:340514297951:ios:6d45e35ebed93e073d23ea",
+            "web": "1:340514297951:web:6356a2eb6dbae8233d23ea"
+          }
+        }
+      }
+    }
+  },
+  "hosting": {
+    "site": "kidtok2027",
+    "public": "build/web",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}

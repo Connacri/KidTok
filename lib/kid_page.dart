@@ -1,6 +1,10 @@
+import 'dart:async';
+import 'dart:developer' as developer;
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'admin_page.dart';
 import 'player_page.dart';
+import 'push_service.dart';
 import 'video.dart';
 
 class KidPage extends StatefulWidget {
@@ -12,6 +16,65 @@ class KidPage extends StatefulWidget {
 class _KidPageState extends State<KidPage> {
   late Future<List<Video>> _videos = fetchVideos();
   String? _age, _type, _theme;
+  StreamSubscription<RemoteMessage>? _foreground, _opened;
+
+  @override
+  void initState() {
+    super.initState();
+    final push = PushService.instance;
+    _foreground = push.foregroundMessages.listen(_showForeground);
+    _opened = push.openedNotifications.listen(_openNotification);
+    push.start().then((_) {
+      final initial = push.takeInitialMessage();
+      if (initial != null) _openNotification(initial);
+    });
+  }
+
+  @override
+  void dispose() {
+    _foreground?.cancel();
+    _opened?.cancel();
+    super.dispose();
+  }
+
+  static String _messageText(RemoteMessage m) => [
+        m.notification?.title ?? m.data['title'],
+        m.notification?.body ?? m.data['body'],
+      ].whereType<String>().where((s) => s.trim().isNotEmpty).join('\n');
+
+  void _showForeground(RemoteMessage message) {
+    final text = _messageText(message);
+    if (text.isEmpty || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _openNotification(RemoteMessage message) async {
+    final id = message.data['video_id'];
+    if (id is! String || id.isEmpty) return;
+    try {
+      final all = await fetchVideos();
+      Video? target;
+      for (final v in all) {
+        if (v.id == id) {
+          target = v;
+          break;
+        }
+      }
+      if (target == null || !mounted) return;
+      final video = target;
+      final episodes = all.where((v) => v.title == video.title).toList()
+        ..sort((a, b) => a.episode.compareTo(b.episode));
+      final start = episodes.indexWhere((v) => v.id == id);
+      await Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (_) =>
+                  PlayerPage(videos: episodes, start: start < 0 ? 0 : start)));
+    } catch (error, stack) {
+      developer.log('Ouverture de la notification impossible',
+          name: 'PushService', error: error, stackTrace: stack);
+    }
+  }
 
   void _reload() => setState(() {
         _theme = null;
