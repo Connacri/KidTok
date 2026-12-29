@@ -62,7 +62,7 @@ class _ImportPageState extends State<ImportPage> {
   Widget _pick(List<String> values, String value, String label,
           ValueChanged<String> set) =>
       DropdownButtonFormField<String>(
-        value: value,
+        initialValue: value,
         decoration: InputDecoration(labelText: label),
         items: [
           for (final x in values) DropdownMenuItem(value: x, child: Text(x))

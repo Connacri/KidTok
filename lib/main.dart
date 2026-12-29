@@ -6,8 +6,14 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Supabase.initialize(
     url: const String.fromEnvironment('SUPABASE_URL'),
-    anonKey: const String.fromEnvironment('SUPABASE_ANON_KEY'),
+    publishableKey: const String.fromEnvironment('SUPABASE_ANON_KEY'),
   );
+  // L'application a pu être tuée dans l'espace parent : on repart déconnecté.
+  try {
+    await Supabase.instance.client.auth.signOut();
+  } catch (_) {
+    // Hors connexion : la session locale est déjà effacée.
+  }
   runApp(MaterialApp(
     title: 'KidTok',
     debugShowCheckedModeBanner: false,

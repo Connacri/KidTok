@@ -36,6 +36,24 @@ class _AdminPageState extends State<AdminPage> {
     }
   }
 
+  Future<void> _delete(Video v) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Supprimer ${v.title}, épisode ${v.episode} ?'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Annuler')),
+          FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Supprimer')),
+        ],
+      ),
+    );
+    if (ok == true && mounted) await _run(() => deleteVideo(v.id!));
+  }
+
   Future<void> _edit([Video? v]) async {
     final form = GlobalKey<FormState>();
     final base = v ?? _last;
@@ -62,7 +80,7 @@ class _AdminPageState extends State<AdminPage> {
     Widget pick(List<String> values, String value, String label,
             ValueChanged<String> set) =>
         DropdownButtonFormField<String>(
-          value: value,
+          initialValue: value,
           decoration: InputDecoration(labelText: label),
           items: [
             for (final x in values) DropdownMenuItem(value: x, child: Text(x))
@@ -174,7 +192,7 @@ class _AdminPageState extends State<AdminPage> {
               onTap: () => _edit(v),
               trailing: IconButton(
                 icon: const Icon(Icons.delete_outline),
-                onPressed: () => _run(() => deleteVideo(v.id!)),
+                onPressed: () => _delete(v),
               ),
             ),
         ]),
